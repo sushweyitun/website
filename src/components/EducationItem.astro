@@ -1,0 +1,32 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import type { Education } from '../data/education';
+import { formatYearMonth, isoYearMonth } from '../utils/dates';
+
+interface Props {
+  item: Education;
+}
+const { item } = Astro.props;
+---
+
+<article class="avoid-break grid gap-x-8 gap-y-1 sm:grid-cols-[9.5rem_1fr]">
+  <p class="meta sm:pt-[0.2rem]">
+    <time datetime={isoYearMonth(item.start)}>{formatYearMonth(item.start)}</time>
+    {' – '}
+    <time datetime={isoYearMonth(item.end)}>{formatYearMonth(item.end)}</time>
+  </p>
+  <div>
+    <h3 class="text-[1.05rem] font-semibold text-text">{item.degree}</h3>
+    <p class="text-secondary">
+      {item.url ? (
+        <ExternalLink href={item.url} icon>
+          {item.institution}
+        </ExternalLink>
+      ) : (
+        item.institution
+      )}
+      {item.abbreviation && ` (${item.abbreviation})`}
+    </p>
+    <p class="meta">{item.location}</p>
+  </div>
+</article>

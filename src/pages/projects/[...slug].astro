@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ExternalLink from '../../components/ExternalLink.astro';
+import { publishedProjects } from '../../data/projects';
+
+// Builds /projects/ only when at least one project is published.
+export function getStaticPaths() {
+  return publishedProjects.length > 0 ? [{ params: { slug: undefined } }] : [];
+}
+---
+
+<BaseLayout
+  title="Projects — Su Shwe Yi Tun"
+  description="Selected projects by Su Shwe Yi Tun, a software engineer based in Tokyo, Japan."
+>
+  <h1
+    id="projects"
+    class="mb-6 text-[2rem] leading-tight font-semibold tracking-tight text-text sm:text-[2.3rem]"
+  >
+    Projects
+  </h1>
+  <div class="space-y-9">
+    {publishedProjects.map((p) => (
+      <article id={p.id} aria-labelledby={`${p.id}-title`} class="border-t border-line pt-6">
+        <h2 id={`${p.id}-title`} class="text-[1.05rem] font-semibold text-text">
+          {p.title}
+        </h2>
+        <p class="meta">
+          {p.role} · {p.period}
+        </p>
+        <p class="mt-2 text-secondary">{p.summary}</p>
+        <p class="tech mt-2">
+          <span class="text-muted">Technologies:</span> {p.stack.join(' · ')}
+        </p>
+        {p.links.length > 0 && (
+          <p class="mt-2 flex flex-wrap gap-x-5 text-[0.9rem]">
+            {p.links.map((l) => (
+              <ExternalLink href={l.url} icon>
+                {l.label}
+              </ExternalLink>
+            ))}
+          </p>
+        )}
+      </article>
+    ))}
+  </div>
+</BaseLayout>

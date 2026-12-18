@@ -1,0 +1,36 @@
+---
+import { profile } from '../data/profile';
+import ExternalLink from './ExternalLink.astro';
+
+interface Props {
+  includeCv?: boolean;
+  class?: string;
+  style?: string;
+}
+const { includeCv = false, class: className, style } = Astro.props;
+
+const links = [
+  { label: 'GitHub', href: profile.links.github, external: true },
+  { label: 'LinkedIn', href: profile.links.linkedin, external: true },
+  ...(includeCv ? [{ label: 'CV', href: '/cv/', external: false }] : []),
+];
+---
+
+<ul class:list={['flex flex-wrap items-center gap-x-2', className]} style={style}>
+  {links.map((link, i) => (
+    <li class="flex items-center gap-x-2">
+      {i > 0 && (
+        <span aria-hidden="true" class="text-muted">
+          ·
+        </span>
+      )}
+      {link.external ? (
+        <ExternalLink href={link.href} me>
+          {link.label}
+        </ExternalLink>
+      ) : (
+        <a href={link.href}>{link.label}</a>
+      )}
+    </li>
+  ))}
+</ul>

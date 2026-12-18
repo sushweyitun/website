@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main] # main is validated by deploy.yml, which reuses this workflow
+  workflow_call:
+    inputs:
+      upload-pages-artifact:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies (lockfile)
+        run: npm ci
+
+      - name: Repository safety (secrets, personal data, PDFs)
+        run: npm run check:safety
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Astro/TypeScript check and build
+        run: npm run build
+        env:
+          # Only the Pages artifact build (deploy.yml) gets the public analytics beacon token.
+          PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN: ${{ inputs.upload-pages-artifact && vars.PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN || '' }}
+
+      - name: Internal links and generated assets
+        run: npm run check:links
+
+      - name: Build output inspection
+        run: npm run check:dist
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end and accessibility tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Upload Pages artifact
+        if: inputs.upload-pages-artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/

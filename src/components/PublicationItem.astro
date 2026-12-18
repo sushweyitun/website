@@ -1,0 +1,63 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import type { Publication } from '../data/publications';
+import { ownerName, publicationTypeLabels } from '../data/publications';
+import CitationCopy from './CitationCopy.astro';
+
+interface Props {
+  item: Publication;
+  /** `compact`: one-line citation (Home). `record`: one record inside a ResearchEntry, which shows the title. */
+  variant: 'record' | 'compact';
+  headingLevel?: 'h4' | 'h5';
+}
+const { item, variant, headingLevel: Heading = 'h4' } = Astro.props;
+const recordLabel = publicationTypeLabels[item.type];
+const typeLabel = recordLabel.toLowerCase();
+const firstAuthor = item.authors[0] === ownerName && item.authors.length > 1;
+---
+
+{variant === 'compact' ? (
+  <li class="avoid-break grid gap-x-8 sm:grid-cols-[9.5rem_1fr]">
+    <p class="meta sm:pt-[0.2rem]">{item.year}</p>
+    <p class="text-secondary">
+      <ExternalLink href={item.url} class="font-medium">
+        {item.title}
+      </ExternalLink>
+      . {item.shortVenue}.{' '}
+      <span class="meta">
+        {firstAuthor ? 'First author; ' : ''}
+        {typeLabel}.
+      </span>
+    </p>
+  </li>
+) : (
+  <div class="avoid-break">
+    <Heading class="meta font-medium">
+      {recordLabel} · {item.year}
+    </Heading>
+    <p class="mt-1 text-secondary">
+      {item.authors.map((author, i) => (
+        <>
+          {author === ownerName ? (
+            <strong class="font-semibold text-text">{author}</strong>
+          ) : (
+            author
+          )}
+          {i < item.authors.length - 1 ? ', ' : '.'}
+        </>
+      ))}
+    </p>
+    <p class="text-secondary italic">{item.venue}</p>
+    <div class="mt-2 flex flex-wrap items-baseline gap-x-5 text-[0.9rem]">
+      <ExternalLink href={item.url}>
+        {item.linkLabel}
+        <span class="sr-only">
+          {' '}
+          — {item.title} ({typeLabel})
+        </span>
+      </ExternalLink>
+      {item.doi && <span class="meta">DOI: {item.doi}</span>}
+    </div>
+    {item.bibtex && <CitationCopy id={item.id} bibtex={item.bibtex} title={item.title} />}
+  </div>
+)}

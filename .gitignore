@@ -1,0 +1,18 @@
+dist/
+.astro/
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+playwright-report/
+test-results/
+# Never commit personal data or secrets
+*.csv
+*.tsv
+*.xlsx
+*.pem
+*.key
+.claude/settings.local.json
+screenshots/
+*.pdf

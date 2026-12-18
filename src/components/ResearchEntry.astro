@@ -1,0 +1,21 @@
+---
+import PublicationItem from './PublicationItem.astro';
+import type { Publication, ResearchTopic } from '../data/publications';
+
+interface Props {
+  topic: ResearchTopic & { records: Publication[] };
+}
+const { topic } = Astro.props;
+---
+
+<article aria-labelledby={topic.id}>
+  <h3 id={topic.id} class="text-[1.05rem] leading-snug font-semibold text-text">
+    {topic.title}
+  </h3>
+  <p class="mt-2 text-secondary">{topic.description}</p>
+  <div class="mt-4 space-y-5">
+    {topic.records.map((item) => (
+      <PublicationItem item={item} variant="record" />
+    ))}
+  </div>
+</article>

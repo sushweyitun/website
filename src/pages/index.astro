@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import ExternalLink from '../components/ExternalLink.astro';
+import illustration from '../assets/su-illustration.webp';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ExperienceItem from '../components/ExperienceItem.astro';
+import EducationItem from '../components/EducationItem.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { experience } from '../data/experience';
+import { education } from '../data/education';
+import { publishedRecords } from '../data/publications';
+import { personJsonLd } from '../utils/structured-data';
+
+const papers = publishedRecords.filter((p) => p.type !== 'thesis');
+---
+
+<BaseLayout
+  title="Su Shwe Yi Tun — Software Engineer"
+  description="Software engineer based in Tokyo, Japan, with experience in full-stack web development, backend APIs, payment integrations, and LLM-powered applications."
+  jsonLd={personJsonLd(Astro.site)}
+>
+  <section aria-labelledby="intro" class="pb-10 text-secondary">
+    <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
+      <div class="chibi no-print relative mx-auto w-[136px] shrink-0 md:order-last md:mx-0 md:w-[208px]">
+        <Image
+          src={illustration}
+          alt="Illustrated portrait of Su holding a cup of coffee"
+          width={416}
+          widths={[136, 208, 272, 416]}
+          sizes="(min-width: 768px) 208px, 136px"
+          format="webp"
+          quality={85}
+          loading="eager"
+          class="block h-auto w-full"
+        />
+        <svg
+          class="chibi-steam pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 660 863"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M405 560c-12-18 10-34 0-52s10-34 0-52" />
+          <path d="M445 556c-12-18 10-34 0-52s10-34 0-52" />
+          <path d="M482 562c-12-18 10-34 0-52s10-34 0-52" />
+        </svg>
+      </div>
+      <div class="min-w-0 flex-1 space-y-4">
+        <div class="enter mb-6">
+          <h1
+            id="intro"
+            class="text-[2rem] leading-tight font-semibold tracking-tight text-text sm:text-[2.3rem]"
+          >
+            Hi, I’m Su.
+          </h1>
+          <p class="mt-1 text-[1.1rem] font-medium text-text">Software Engineer</p>
+        </div>
+        <p class="enter" style="--enter-delay: 60ms">
+          I’m a software engineer based in Tokyo, Japan. I enjoy building reliable web applications,
+          from backend services and APIs to the features people use every day.
+        </p>
+        <p class="enter" style="--enter-delay: 120ms">
+          Currently at{' '}
+          <ExternalLink href="https://zaiko.io/en" icon>
+            ZAIKO
+          </ExternalLink>
+          , I work on a digital ticketing platform, contributing to both backend systems and
+          user-facing features. My background also includes developing LLM-powered applications and
+          conducting research in multimodal machine learning.
+        </p>
+      </div>
+    </div>
+    <div class="mt-4 space-y-4">
+      <p class="enter" style="--enter-delay: 180ms">
+        I’m particularly interested in software architecture, applied AI, and developer
+        productivity.
+      </p>
+      <SocialLinks includeCv class="enter pt-2" style="--enter-delay: 240ms" />
+    </div>
+  </section>
+
+  <section aria-labelledby="experience" class="border-t border-line py-10">
+    <SectionHeading id="experience">Experience</SectionHeading>
+    <div class="space-y-9">
+      {experience.map((item) => (
+        <ExperienceItem item={item} variant="home" />
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="publications" class="border-t border-line py-10">
+    <SectionHeading id="publications">Selected publications</SectionHeading>
+    <p class="mb-6 text-secondary">
+      My academic research focused on multimodal machine learning and transfer learning for
+      automated oral presentation assessment.
+    </p>
+    <ul class="space-y-4">
+      {papers.map((item) => (
+        <PublicationItem item={item} variant="compact" />
+      ))}
+    </ul>
+    <p class="mt-6">
+      <a href="/research/">View all research →</a>
+    </p>
+  </section>
+
+  <section aria-labelledby="education" class="border-t border-line py-10">
+    <SectionHeading id="education">Education</SectionHeading>
+    <div class="space-y-6">
+      {education.map((item) => (
+        <EducationItem item={item} />
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="beyond" class="space-y-4 border-t border-line py-10 text-secondary">
+    <SectionHeading id="beyond">Beyond work</SectionHeading>
+    <p>
+      I enjoy experimenting with AI-assisted development workflows, exploring developer tools, and
+      building personal projects.
+    </p>
+    <p>I also like going to tech meetups and learning from other engineers.</p>
+  </section>
+
+  <section aria-labelledby="connect" class="space-y-4 border-t border-line pt-10 text-secondary">
+    <SectionHeading id="connect">Let’s connect</SectionHeading>
+    <p>
+      I’m happy to connect with fellow engineers, share ideas, and learn from different
+      perspectives.
+    </p>
+    <SocialLinks />
+  </section>
+</BaseLayout>

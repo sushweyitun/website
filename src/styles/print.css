@@ -1,0 +1,97 @@
+/* Print / "Save as PDF" — tuned for the CV on A4. */
+@media print {
+  .enter {
+    animation: none !important;
+  }
+
+  @page {
+    size: A4;
+    margin: 15mm 16mm;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  html {
+    font-size: 10pt;
+    background: #fff !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    line-height: 1.45;
+  }
+
+  .no-print,
+  header[role='banner'],
+  footer[role='contentinfo'],
+  .skip-link {
+    display: none !important;
+  }
+
+  .container-page {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  a {
+    color: #111 !important;
+    text-decoration: none !important;
+  }
+
+  .text-muted,
+  .text-secondary,
+  .meta,
+  .tech {
+    color: #333 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Keep an entry's title, location and first lines together. */
+  h3 + p {
+    break-after: avoid;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .avoid-break,
+  li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  section {
+    padding-top: 0.6rem !important;
+    padding-bottom: 0.6rem !important;
+  }
+
+  .ext-icon {
+    display: none !important;
+  }
+
+  .print-only {
+    display: inline !important;
+  }
+
+  details > summary {
+    display: none;
+  }
+}

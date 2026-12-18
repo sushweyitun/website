@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ResearchEntry from '../components/ResearchEntry.astro';
+import { publishedTopics, researchAreas } from '../data/publications';
+---
+
+<BaseLayout
+  title="Research — Su Shwe Yi Tun"
+  description="Research publications in multimodal machine learning, transfer learning, and automated oral presentation assessment."
+>
+  <section aria-labelledby="research" class="space-y-4 pb-10 text-secondary">
+    <h1
+      id="research"
+      class="mb-6 text-[2rem] leading-tight font-semibold tracking-tight text-text sm:text-[2.3rem]"
+    >
+      Research
+    </h1>
+    <p>
+      During my master’s studies at the Japan Advanced Institute of Science and Technology (JAIST),
+      I conducted research in multimodal machine learning for automated oral presentation
+      assessment.
+    </p>
+    <p>
+      My research explored sequential modeling and transfer learning techniques for analyzing human
+      communication across multiple modalities.
+    </p>
+  </section>
+
+  {publishedTopics.length > 0 && (
+    <section aria-labelledby="publications" class="border-t border-line py-10">
+      <SectionHeading id="publications">Publications</SectionHeading>
+      <div class="space-y-10">
+        {publishedTopics.map((topic) => (
+          <ResearchEntry topic={topic} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section aria-labelledby="areas" class="border-t border-line pt-10">
+    <SectionHeading id="areas">Research areas</SectionHeading>
+    <p class="text-secondary">{researchAreas.join(' · ')}</p>
+  </section>
+</BaseLayout>

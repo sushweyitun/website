@@ -1,0 +1,39 @@
+name: Deploy
+
+# Validates main with the CI workflow, then publishes to GitHub Pages.
+# Publication requires explicit approval: the repository variable
+# PAGES_DEPLOY_ENABLED must be "true" (see README → Deployment).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    with:
+      upload-pages-artifact: true
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: verify
+    if: vars.PAGES_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

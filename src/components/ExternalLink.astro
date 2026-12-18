@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'a'>, 'target' | 'rel'> & {
+  href: string;
+  me?: boolean;
+  /** Show a small ↗ after the text (decorative; hidden from screen readers and in print). */
+  icon?: boolean;
+};
+
+/** External link: opens in a new tab safely and tells screen-reader users. */
+const { href, me = false, icon = false, ...rest } = Astro.props;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel={me ? 'noopener noreferrer me' : 'noopener noreferrer'}
+  {...rest}
+>
+  <slot />
+  {icon && (
+    <span aria-hidden="true" class="ext-icon">
+      ↗
+    </span>
+  )}
+  <span class="sr-only"> (opens in a new tab)</span>
+</a>

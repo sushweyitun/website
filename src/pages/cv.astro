@@ -1,0 +1,162 @@
+---
+import ExternalLink from '../components/ExternalLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ExperienceItem from '../components/ExperienceItem.astro';
+import EducationItem from '../components/EducationItem.astro';
+import { cvSummary, profile } from '../data/profile';
+import { experience } from '../data/experience';
+import { education } from '../data/education';
+import { publishedTopics, publicationTypeLabels } from '../data/publications';
+import { certifications } from '../data/certifications';
+import { skills } from '../data/skills';
+import { languages } from '../data/languages';
+
+const site = Astro.site?.toString() ?? '/';
+---
+
+<BaseLayout
+  title="Curriculum vitae — Su Shwe Yi Tun"
+  description="Professional experience, technical skills, education, and research publications of Su Shwe Yi Tun, software engineer based in Tokyo, Japan."
+>
+  <article aria-labelledby="cv-name">
+    <header class="pb-8">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p class="meta no-print">Curriculum vitae</p>
+          <h1
+            id="cv-name"
+            class="text-[2rem] leading-tight font-semibold tracking-tight text-text sm:text-[2.3rem]"
+          >
+            {profile.name}
+          </h1>
+        </div>
+        <div class="no-print flex items-center gap-4 pt-2 text-[0.9rem]">
+          <button
+            type="button"
+            data-print
+            class="btn js-only cursor-pointer border border-line px-3 py-1.5 font-medium text-text"
+          >
+            Print CV
+          </button>
+          {profile.cvPdf && (
+            <a href={profile.cvPdf} download>
+              Download CV (PDF)
+            </a>
+          )}
+        </div>
+      </div>
+      <p class="mt-2 text-secondary">
+        {profile.role} · {profile.location} · <a href={site}>{profile.siteLabel}</a> ·{' '}
+        <ExternalLink href={profile.links.github} me>
+          GitHub
+        </ExternalLink>{' '}
+        ·{' '}
+        <ExternalLink href={profile.links.linkedin} me>
+          LinkedIn
+        </ExternalLink>
+      </p>
+    </header>
+
+    <section aria-labelledby="summary" class="border-t border-line py-8">
+      <SectionHeading id="summary">Professional summary</SectionHeading>
+      <p class="text-secondary">{cvSummary}</p>
+    </section>
+
+    <section aria-labelledby="experience" class="border-t border-line py-8">
+      <SectionHeading id="experience">Professional experience</SectionHeading>
+      <div class="space-y-8">
+        {experience.map((item) => (
+          <ExperienceItem item={item} variant="cv" />
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="skills" class="border-t border-line py-8">
+      <SectionHeading id="skills">Technical skills</SectionHeading>
+      <dl class="grid gap-x-8 gap-y-2 sm:grid-cols-[9.5rem_1fr]">
+        {skills.map((group) => (
+          <>
+            <dt class="meta pt-[0.1rem] font-medium">{group.category}</dt>
+            <dd class="mb-2 text-secondary sm:mb-0">{group.items.join(', ')}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="education" class="border-t border-line py-8">
+      <SectionHeading id="education">Education</SectionHeading>
+      <div class="space-y-6">
+        {education.map((item) => (
+          <EducationItem item={item} />
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="certifications" class="border-t border-line py-8">
+      <SectionHeading id="certifications">Certifications and qualifications</SectionHeading>
+      <ul class="space-y-2">
+        {certifications.map((c) => (
+          <li class="grid gap-x-8 sm:grid-cols-[9.5rem_1fr]">
+            <span class="meta pt-[0.1rem]">
+              {c.note === 'earned' ? `Earned ${c.year}` : c.year}
+            </span>
+            <span class="text-secondary">{c.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="publications" class="border-t border-line py-8">
+      <SectionHeading id="publications">Research &amp; publications</SectionHeading>
+      <div class="space-y-6">
+        {publishedTopics.map((topic) => (
+          <div class="avoid-break">
+            <h3 class="font-semibold text-text">{topic.title}</h3>
+            <ul class="mt-1 text-secondary">
+              {topic.records.map((p) => (
+                <li>
+                  {publicationTypeLabels[p.type]} · {p.cvVenue}, {p.year}.
+                  <span class="print-only meta">
+                    {' '}
+                    {p.doi ? `DOI: ${p.doi}` : p.url.replace(/^https:\/\//, '')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p class="no-print mt-1 text-[0.9rem]">
+              {topic.records.map((p, i) => (
+                <>
+                  {i > 0 && <span class="text-muted"> · </span>}
+                  <ExternalLink href={p.url} icon>
+                    {topic.records.length > 1 ? publicationTypeLabels[p.type] : p.linkLabel}
+                    <span class="sr-only"> — {p.title}</span>
+                  </ExternalLink>
+                </>
+              ))}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="languages" class="border-t border-line pt-8">
+      <SectionHeading id="languages">Languages</SectionHeading>
+      <dl class="grid gap-x-8 gap-y-2 sm:grid-cols-[9.5rem_1fr]">
+        {languages.map((l) => (
+          <>
+            <dt class="meta pt-[0.1rem] font-medium">{l.name}</dt>
+            <dd class="mb-2 text-secondary sm:mb-0">{l.level}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-print]');
+  if (button) {
+    button.addEventListener('click', () => window.print());
+  }
+</script>

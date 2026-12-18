@@ -1,0 +1,17 @@
+---
+interface Props {
+  id: string;
+  level?: 'h2' | 'h3';
+}
+const { id, level: Tag = 'h2' } = Astro.props;
+---
+
+<Tag
+  id={id}
+  class:list={[
+    'font-semibold tracking-tight text-text',
+    Tag === 'h2' ? 'mb-6 text-[1.3rem]' : 'mb-3 text-[1.05rem]',
+  ]}
+>
+  <slot />
+</Tag>
